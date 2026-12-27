@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "homeostatic-memory"
 version = "0.1.0"
-description = "Homeostatic plasticity scaling and sleep-consolidation memory pruning extracted from PHANES"
+description = "Homeostatic plasticity scaling and sleep-consolidation memory pruning for local AI agent memory stores"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",

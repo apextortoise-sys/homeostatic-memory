@@ -10,7 +10,7 @@ transition, so the reversal can be read as: ON1 vs OFF vs ON2.
 import csv
 import os
 
-LOG = os.path.expanduser("~/phanes_v2/plasticity_log.csv")
+LOG = os.path.expanduser("./data/plasticity_log.csv")
 
 
 def main():

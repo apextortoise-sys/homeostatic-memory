@@ -33,30 +33,30 @@ Cadence: 3600s, not 1800s. surprise(limit=12) reads 12 ticks of a 5-minute
 forward timer = a 60-minute window. Moving every 30 minutes acts on a window
 that is half pre-move -- a delayed feedback loop, which oscillates.
 
-Kill switch: PHANES_PLASTICITY=0
+Kill switch: HOMEOSTATIC_PLASTICITY=0
 """
 import os
 import numpy as np
 import time as _time
 
-_ETA = float(os.getenv("PHANES_PLASTICITY_ETA", "0.01"))
-_DECAY = float(os.getenv("PHANES_PLASTICITY_DECAY", "0.05"))
-_BOUND = float(os.getenv("PHANES_PLASTICITY_BOUND", "0.20"))
-_INTERVAL = float(os.getenv("PHANES_PLASTICITY_INTERVAL", "3600"))
+_ETA = float(os.getenv("HOMEOSTATIC_PLASTICITY_ETA", "0.01"))
+_DECAY = float(os.getenv("HOMEOSTATIC_PLASTICITY_DECAY", "0.05"))
+_BOUND = float(os.getenv("HOMEOSTATIC_PLASTICITY_BOUND", "0.20"))
+_INTERVAL = float(os.getenv("HOMEOSTATIC_PLASTICITY_INTERVAL", "3600"))
 _SIGNAL = "firing_fraction"
-_STATE = os.path.expanduser("~/phanes_v2/plasticity_state.npz")
+_STATE = os.path.expanduser("./data/plasticity_state.npz")
 
 _LAST = [0.0]
 _BASE = [None]
 # File-based control switch for the reversal. When this file exists the loop
 # RESTORES the setpoint to baseline and holds it -- a neutral control, not a
 # freeze at the drifted value. touch/rm, no restart, no cadence reset.
-_OFF = os.path.expanduser("~/phanes_v2/PLASTICITY_OFF")
+_OFF = os.path.expanduser("./data/PLASTICITY_OFF")
 _HOLDING = [False]
 _LAST_LOG = [0.0]
 # Durable record for the reversal. The journal rotates and may not survive a
 # reboot; a 9-day run cannot depend on it.
-_LOG = os.path.expanduser("~/phanes_v2/plasticity_log.csv")
+_LOG = os.path.expanduser("./data/plasticity_log.csv")
 
 
 def _log(kind, s, mean, drift):
@@ -135,11 +135,11 @@ def _save(g):
         print("[plasticity] save failed: " + type(e).__name__, flush=True)
 
 
-def apply(phanes, eta=None, clip=None, force=False):
+def apply(agent, eta=None, clip=None, force=False):
     """Scale the per-neuron target rate by prediction error on firing_fraction."""
-    if os.getenv("PHANES_PLASTICITY", "1") == "0":
+    if os.getenv("HOMEOSTATIC_PLASTICITY", "1") == "0":
         return None
-    g = getattr(phanes, "_g", None)
+    g = getattr(agent, "_g", None)
     if g is None or not hasattr(g, "target_rate_vec"):
         return None
     if not _ensure_baseline(g) or _BASE[0] is None:
@@ -198,9 +198,9 @@ def apply(phanes, eta=None, clip=None, force=False):
     }
 
 
-def status(phanes):
+def status(agent):
     """Read-only snapshot for the dashboard / logs."""
-    g = getattr(phanes, "_g", None)
+    g = getattr(agent, "_g", None)
     if g is None or not hasattr(g, "target_rate_vec"):
         return None
     v = g.target_rate_vec
